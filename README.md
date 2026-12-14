@@ -54,6 +54,24 @@ flowchart TD
     L --> K
 ```
 
+## n8n workflow
+
+### Batch and result entry
+
+![Batch and result entry](docs/batch-and-result.png)
+
+### AI photo reading
+
+![AI photo reading](docs/ai-photo-reading.png)
+
+### Certificate and e-mail
+
+![Certificate and e-mail](docs/certificate.png)
+
+### Tanker shipment
+
+![Tanker shipment](docs/tanker.png)
+
 ## Repository
 
 | Path | Contents |

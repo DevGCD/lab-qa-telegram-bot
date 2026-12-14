@@ -54,6 +54,24 @@ flowchart TD
     L --> K
 ```
 
+## Workflow en n8n
+
+### Lote y registro de resultados
+
+![Lote y registro de resultados](docs/batch-and-result.png)
+
+### Lectura de fotos con IA
+
+![Lectura de fotos con IA](docs/ai-photo-reading.png)
+
+### Certificado y correo
+
+![Certificado y correo](docs/certificate.png)
+
+### Envío en tanker
+
+![Envío en tanker](docs/tanker.png)
+
 ## Contenido
 
 | Ruta | Qué es |
