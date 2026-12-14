@@ -1,0 +1,371 @@
+{
+  "name": "Backup automatico (workflows + data tables) -> OneDrive",
+  "nodes": [
+    {
+      "id": "sched",
+      "name": "Cada noche 02:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 2,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "get-wf",
+      "name": "Obtener workflows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://n8n.example.com/api/v1/workflows?limit=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "n8nApi": {
+          "id": "REPLACE_ME",
+          "name": "n8nApi"
+        }
+      }
+    },
+    {
+      "id": "get-dt",
+      "name": "Obtener data tables",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "https://n8n.example.com/api/v1/data-tables?limit=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "n8nApi": {
+          "id": "REPLACE_ME",
+          "name": "n8nApi"
+        }
+      }
+    },
+    {
+      "id": "armar",
+      "name": "Armar backup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const workflows = ($('Obtener workflows').first().json.data) || [];\n\nif (!workflows.length) {\n  return [{ json: { ok: false, motivo: 'La API de n8n no devolvio ningun workflow', contenido: '', nombre: '' } }];\n}\n\nconst metas = $('Expandir tablas').all().map(i => i.json);\nconst respuestas = $input.all().map(i => i.json);\n\nif (!metas.length) {\n  return [{ json: { ok: false, motivo: 'No se listo ninguna data table', contenido: '', nombre: '' } }];\n}\nif (respuestas.length !== metas.length) {\n  return [{ json: { ok: false, motivo: 'Descuadre: ' + metas.length + ' tablas pero ' + respuestas.length + ' respuestas de filas', contenido: '', nombre: '' } }];\n}\n\nconst datos = metas.map((m, i) => ({\n  tabla: m.tabla,\n  id: m.tabla_id,\n  columnas: m.columnas,\n  filas: (respuestas[i] && respuestas[i].data) || []\n}));\n\nconst totalFilas = datos.reduce((a, t) => a + t.filas.length, 0);\nconst fecha = new Date().toISOString().slice(0, 10);\n\nconst backup = {\n  generado: new Date().toISOString(),\n  instancia: 'n8n.example.com',\n  total_workflows: workflows.length,\n  total_tablas: datos.length,\n  total_filas: totalFilas,\n  workflows: workflows,\n  data_tables: datos\n};\n\nreturn [{ json: {\n  ok: true,\n  nombre: 'backup_' + fecha + '.json',\n  contenido: JSON.stringify(backup, null, 1),\n  resumen: workflows.length + ' workflows, ' + datos.length + ' tablas, ' + totalFilas + ' filas'\n} }];"
+      }
+    },
+    {
+      "id": "if-armado",
+      "name": "Backup armado OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-armado",
+              "leftValue": "={{ $json.ok ? 'si' : 'no' }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "subir",
+      "name": "Subir backup a OneDrive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -80
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://graph.microsoft.com/v1.0/me/drive/root:/Lab_QA/Backups/auto/{{ $json.nombre }}:/content",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftOneDriveOAuth2Api",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.contenido }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "microsoftOneDriveOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "microsoftOneDriveOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "if-subido",
+      "name": "Subida OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-subido",
+              "leftValue": "={{ ($json.webUrl && Number($json.size || 0) > 5000) ? 'si' : 'no' }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "tg-fallo",
+      "name": "Avisar fallo de backup",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        40
+      ],
+      "parameters": {
+        "chatId": "123456789",
+        "text": "=⚠️ El backup automatico de n8n FALLO ({{ $now.format('yyyy-LL-dd HH:mm') }}). No se genero copia nueva en OneDrive. Revisa la ejecucion en n8n.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "telegramApi"
+        }
+      }
+    },
+    {
+      "id": "expandir",
+      "name": "Expandir tablas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const tablas = ($json.data) || [];\nif (!tablas.length) return [];\nreturn tablas.map(t => ({ json: {\n  tabla: t.name,\n  tabla_id: t.id,\n  columnas: (t.columns || []).map(c => c.name),\n  url: 'https://n8n.example.com/api/v1/data-tables/' + t.id + '/rows?limit=100'\n} }));"
+      }
+    },
+    {
+      "id": "get-filas",
+      "name": "Obtener filas por tabla",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "n8nApi",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "n8nApi": {
+          "id": "REPLACE_ME",
+          "name": "n8nApi"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada noche 02:00": {
+      "main": [
+        [
+          {
+            "node": "Obtener workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener workflows": {
+      "main": [
+        [
+          {
+            "node": "Obtener data tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar backup": {
+      "main": [
+        [
+          {
+            "node": "Backup armado OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup armado OK?": {
+      "main": [
+        [
+          {
+            "node": "Subir backup a OneDrive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar fallo de backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir backup a OneDrive": {
+      "main": [
+        [
+          {
+            "node": "Subida OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subida OK?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Avisar fallo de backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener data tables": {
+      "main": [
+        [
+          {
+            "node": "Expandir tablas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expandir tablas": {
+      "main": [
+        [
+          {
+            "node": "Obtener filas por tabla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener filas por tabla": {
+      "main": [
+        [
+          {
+            "node": "Armar backup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+openpyxl
+pandas
+msal
+requests
+python-multipart
+pillow

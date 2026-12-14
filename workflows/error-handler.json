@@ -1,0 +1,81 @@
+{
+  "name": "Bot Laboratorio Lab QA - Error Handler",
+  "nodes": [
+    {
+      "id": "err-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "err-preparar-msg",
+      "name": "Preparar mensaje error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const wf = $json.workflow || {};\nconst ex = $json.execution || {};\nconst err = ex.error || {};\nconst nodeName = ex.lastNodeExecuted || 'desconocido';\nconst mensajeRaw = (err && err.message) || 'sin detalle';\nconst url = ex.url || ('https://n8n.example.com/workflow/' + wf.id + '/executions/' + ex.id);\n\nfunction escHtml(t) {\n  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nconst texto = '⚠️ <b>Fallo en un bot de laboratorio</b>\nWorkflow: ' + escHtml(wf.name || '') + '\nNodo: ' + escHtml(nodeName) + '\nError: ' + escHtml(mensajeRaw);\nreturn [{ json: { texto } }];"
+      }
+    },
+    {
+      "id": "err-telegram",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "chatId": "123456789",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "telegramApi"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensaje error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensaje error": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,35 @@
+# Datos de laboratorio: nunca se suben
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pdf
+*.doc
+*.docx
+*.url
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.heic
+Tankers/
+Fotos/
+Certificados/
+Backups/
+Plantillas/
+Specificaciones*/
+PRUEBA/
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+.mcp.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Unica excepcion: capturas revisadas para la documentacion
+!docs/**/*.png

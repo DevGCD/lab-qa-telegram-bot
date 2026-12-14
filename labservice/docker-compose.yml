@@ -1,0 +1,16 @@
+services:
+  labservice:
+    build: .
+    container_name: labservice
+    restart: always
+    networks:
+      - n8n_default
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  n8n_default:
+    external: true
