@@ -22,7 +22,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "const wf = $json.workflow || {};\nconst ex = $json.execution || {};\nconst err = ex.error || {};\nconst nodeName = ex.lastNodeExecuted || 'desconocido';\nconst mensajeRaw = (err && err.message) || 'sin detalle';\nconst url = ex.url || ('https://n8n.example.com/workflow/' + wf.id + '/executions/' + ex.id);\n\nfunction escHtml(t) {\n  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nconst texto = '⚠️ <b>Fallo en un bot de laboratorio</b>\nWorkflow: ' + escHtml(wf.name || '') + '\nNodo: ' + escHtml(nodeName) + '\nError: ' + escHtml(mensajeRaw);\nreturn [{ json: { texto } }];"
+        "jsCode": "const wf = $json.workflow || {};\nconst ex = $json.execution || {};\nconst err = ex.error || {};\nconst nodeName = ex.lastNodeExecuted || 'desconocido';\nconst mensajeRaw = (err && err.message) || 'sin detalle';\nconst url = ex.url || ('https://n8n.example.com/workflow/' + wf.id + '/executions/' + ex.id);\n\nfunction escHtml(t) {\n  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\n\nconst texto = '⚠️ <b>Fallo en un bot de laboratorio</b>\\nWorkflow: ' + escHtml(wf.name || '') + '\\nNodo: ' + escHtml(nodeName) + '\\nError: ' + escHtml(mensajeRaw);\nreturn [{ json: { texto } }];"
       }
     },
     {
