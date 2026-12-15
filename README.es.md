@@ -21,6 +21,15 @@ Cada lectura había que fotografiarla, imprimirla, copiarla a mano en un certifi
 - Envíos en tanker: combina lotes, se re-analiza, registra sellos, actualiza el archivo de programación y envía el certificado por correo.
 - Acceso solo para chat IDs autorizados, manejo de errores y respaldo nocturno.
 
+## Impacto
+
+- Registrar un certificado de análisis pasó de ~[X] min a ~[Y] min ([estimado / medido cronometrando 5 ejecuciones manuales]).
+- 25 lotes y 14 tankers registrados desde agosto de 2026.
+- ~39 certificados de análisis generados automáticamente al cierre (estimado a partir de los registros de lotes cerrados; es un mínimo).
+- ~14 correos de cierre enviados automáticamente, uno por tanker cerrado (estimado; es un mínimo).
+
+Las cifras provienen del uso en producción en una planta de bebidas y son estimaciones conservadoras.
+
 ## Arquitectura
 
 ```mermaid
@@ -81,6 +90,20 @@ flowchart TD
 | `mailservice/` | Servicio FastAPI que envía correo por Exchange Web Services |
 | `docs/` | Capturas |
 
+## Comandos
+
+El bot habla español.
+
+| Comando | Acción |
+|---|---|
+| `/nuevolote PRODUCTO \| LOTE` | Abrir un lote |
+| `/specs PARÁMETRO \| VALOR` | Registrar un resultado |
+| `/estado` | Ver el lote activo y lo que falta |
+| `/cerrarlote` | Cerrar el lote y generar el CoA |
+| `/certificado LOTE` | Regenerar un CoA |
+| `/reabrirlote`, `/eliminarlote`, `/ultimolote` | Reabrir, eliminar, último lote |
+| `/nuevotanker` | Abrir un envío en tanker |
+
 ## Puesta en marcha
 
 Es una implementación de referencia: hay que adaptarla a tus datos.
@@ -92,6 +115,10 @@ Es una implementación de referencia: hay que adaptarla a tus datos.
 5. Usa tu propio libro de Excel y tu plantilla de CoA (hoja `Formato`). Las celdas de resultados están en `PARAM_ROW`, en `labservice/app/main.py`.
 6. Opcional: agrega tu firma como `labservice/app/firma.png`. Git la ignora.
 7. Reemplaza los rangos de ejemplo (`RANGES`) del workflow por tus especificaciones.
+
+## Licencia
+
+[MIT](LICENSE)
 
 ## Autor
 

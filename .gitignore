@@ -27,6 +27,14 @@ PRUEBA/
 *.key
 .mcp.json
 
+# Exportaciones y copias con datos
+backup_*.json
+*.sqlite
+*.db
+*.tgz
+*.tar.gz
+*.zip
+
 # Python
 __pycache__/
 *.pyc

@@ -21,6 +21,15 @@ Each reading had to be photographed, printed, copied by hand into an Excel certi
 - Tanker shipments: combine batches, re-analyze, record seals, update the scheduling workbook and e-mail the certificate.
 - Access limited to authorized chat IDs, one error handler, nightly backup.
 
+## Impact
+
+- Registering a certificate of analysis went from ~[X] min to ~[Y] min ([estimated / measured by timing 5 manual runs]).
+- 25 batches and 14 tankers tracked since August 2026.
+- ~39 certificates of analysis generated automatically at close (estimated from closed-lot records; a lower bound).
+- ~14 closing e-mails sent automatically, one per closed tanker (estimated; a lower bound).
+
+Figures come from production use in a beverage plant and are conservative estimates.
+
 ## Architecture
 
 ```mermaid
@@ -106,6 +115,10 @@ This is a reference implementation: you need to adapt it to your own data.
 5. Provide your own Excel workbook and CoA template (sheet `Formato`). Result cells are defined in `PARAM_ROW` in `labservice/app/main.py`.
 6. Optional: add your signature as `labservice/app/firma.png`. It is ignored by Git.
 7. Replace the sample ranges (`RANGES`) in the workflow with your specifications.
+
+## License
+
+[MIT](LICENSE)
 
 ## Author
 
