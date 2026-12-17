@@ -23,9 +23,8 @@ Cada lectura había que fotografiarla, imprimirla, copiarla a mano en un certifi
 
 ## Impacto
 
-- Registrar un certificado de análisis pasó de ~[X] min a ~[Y] min ([estimado / medido cronometrando 5 ejecuciones manuales]).
 - 25 lotes y 14 tankers registrados desde agosto de 2026.
-- ~39 certificados de análisis generados automáticamente al cierre (estimado a partir de los registros de lotes cerrados; es un mínimo).
+- ~39 certificados de análisis generados automáticamente al cierre (25 lotes + 14 tankers; estimado a partir de los registros de lotes cerrados; es un mínimo).
 - ~14 correos de cierre enviados automáticamente, uno por tanker cerrado (estimado; es un mínimo).
 
 Las cifras provienen del uso en producción en una planta de bebidas y son estimaciones conservadoras.

@@ -23,9 +23,8 @@ Each reading had to be photographed, printed, copied by hand into an Excel certi
 
 ## Impact
 
-- Registering a certificate of analysis went from ~[X] min to ~[Y] min ([estimated / measured by timing 5 manual runs]).
 - 25 batches and 14 tankers tracked since August 2026.
-- ~39 certificates of analysis generated automatically at close (estimated from closed-lot records; a lower bound).
+- ~39 certificates of analysis generated automatically at close (25 batches + 14 tankers; estimated from closed-lot records; a lower bound).
 - ~14 closing e-mails sent automatically, one per closed tanker (estimated; a lower bound).
 
 Figures come from production use in a beverage plant and are conservative estimates.
